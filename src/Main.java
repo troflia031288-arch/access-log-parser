@@ -32,66 +32,36 @@ public class Main {
         }
     }
 
-    public static void updateEmployeeDepartment() {
+    public static void deleteDepartment(int departmentId) {
         try (Connection con = DriverManager.getConnection("jdbc:h2:.\\Office")) {
-            String selectQuery = "SELECT ID FROM Employee WHERE NAME = ?";
-            PreparedStatement selectStmt = con.prepareStatement(selectQuery);
-            selectStmt.setString(1, "Ann");
-            ResultSet rs = selectStmt.executeQuery();
+            String deleteEmployeesQuery = "DELETE FROM Employee WHERE DepartmentID = ?";
+            PreparedStatement deleteEmployeesStmt = con.prepareStatement(deleteEmployeesQuery);
+            deleteEmployeesStmt.setInt(1, departmentId);
+            deleteEmployeesStmt.executeUpdate();
 
-            if (rs.next()) {
-                int annId = rs.getInt("ID");
-                String updateQuery = "UPDATE Employee SET DepartmentID = ? WHERE ID = ?";
-                PreparedStatement updateStmt = con.prepareStatement(updateQuery);
-                updateStmt.setInt(1, 3);
-                updateStmt.setInt(2, annId);
-                updateStmt.executeUpdate();
-                System.out.println("Департамент сотрудника Ann изменен на HR.");
-            } else {
-                System.out.println("Сотрудник с именем Ann не найден или их несколько.");
-            }
+            String deleteDepartmentQuery = "DELETE FROM Department WHERE ID = ?";
+            PreparedStatement deleteDepartmentStmt = con.prepareStatement(deleteDepartmentQuery);
+            deleteDepartmentStmt.setInt(1, departmentId);
+            deleteDepartmentStmt.executeUpdate();
+
+            System.out.println("Отдел с ID " + departmentId + " и все его сотрудники были удалены.");
         } catch (SQLException e) {
             System.out.println(e);
         }
     }
 
-    public static void correctEmployeeNames() {
+    public static void checkEmployeeTable() {
         try (Connection con = DriverManager.getConnection("jdbc:h2:.\\Office")) {
-            String selectQuery = "SELECT ID, NAME FROM Employee";
+            String selectQuery = "SELECT * FROM Employee";
             PreparedStatement selectStmt = con.prepareStatement(selectQuery);
             ResultSet rs = selectStmt.executeQuery();
 
-            int correctedNamesCount = 0;
-
+            System.out.println("Содержимое таблицы Employee:");
             while (rs.next()) {
                 int id = rs.getInt("ID");
                 String name = rs.getString("NAME");
-
-                if (Character.isLowerCase(name.charAt(0))) {
-                    String correctedName = Character.toUpperCase(name.charAt(0)) + name.substring(1);
-                    String updateQuery = "UPDATE Employee SET NAME = ? WHERE ID = ?";
-                    PreparedStatement updateStmt = con.prepareStatement(updateQuery);
-                    updateStmt.setString(1, correctedName);
-                    updateStmt.setInt(2, id);
-                    updateStmt.executeUpdate();
-                    correctedNamesCount++;
-                }
-            }
-            System.out.println("Количество исправленных имён: " + correctedNamesCount);
-        } catch (SQLException e) {System.out.println(e);
-        }
-    }
-
-    public static void countITDepartmentEmployees() {
-        try (Connection con = DriverManager.getConnection("jdbc:h2:.\\Office")) {
-            String countQuery = "SELECT COUNT(*) AS count FROM Employee WHERE DepartmentID = ?";
-            PreparedStatement countStmt = con.prepareStatement(countQuery);
-            countStmt.setInt(1, 2);
-            ResultSet rs = countStmt.executeQuery();
-
-            if (rs.next()) {
-                int itCount = rs.getInt("count");
-                System.out.println("Количество сотрудников в IT-отделе: " + itCount);
+                int departmentId = rs.getInt("DepartmentID");
+                System.out.println("ID: " + id + ", Name: " + name + ", DepartmentID: " + departmentId);
             }
         } catch (SQLException e) {
             System.out.println(e);
@@ -100,8 +70,7 @@ public class Main {
 
     public static void main(String[] args) {
         createDB();
-        updateEmployeeDepartment();
-        correctEmployeeNames();
-        countITDepartmentEmployees();
+        deleteDepartment(2);
+        checkEmployeeTable();
     }
 }
